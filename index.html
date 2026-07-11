@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>PetMatch AI · Discover Your Perfect Pet Personality</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:ital,wght@0,500;0,700;0,800;1,600&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   PetMatch AI — "Sticker Book" design system
+   Chunky outlined cards, candy palette, warm paper background.
+   ============================================================ */
+:root{
+  --paper:#FFF6E9;
+  --ink:#3B2B26;
+  --ink-soft:#7A6A61;
+  --card:#FFFFFF;
+  --mango:#FFB443;
+  --bubble:#FF7BAC;
+  --mint:#3FCDA0;
+  --sky:#5FB8FF;
+  --lilac:#B79CFF;
+  --sun:#FFE08A;
+  --line:3px;
+  --r:26px;
+  --shadow:0 10px 0 -4px rgba(59,43,38,.14);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:'Nunito',system-ui,sans-serif;
+  background:var(--paper);
+  color:var(--ink);
+  overflow-x:hidden;
+  background-image:
+    radial-gradient(circle at 12% 8%, rgba(255,224,138,.5) 0 140px, transparent 141px),
+    radial-gradient(circle at 90% 20%, rgba(183,156,255,.22) 0 120px, transparent 121px),
+    radial-gradient(circle at 80% 92%, rgba(95,184,255,.20) 0 160px, transparent 161px),
+    radial-gradient(circle at 6% 85%, rgba(255,123,172,.16) 0 130px, transparent 131px);
+  background-attachment:fixed;
+}
+h1,h2,h3,.display{font-family:'Baloo 2',cursive;line-height:1.08}
+#app{max-width:680px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:16px 18px calc(28px + env(safe-area-inset-bottom))}
+
+/* ---------- screens ---------- */
+.screen{display:none;flex:1;flex-direction:column;animation:pop-in .45s cubic-bezier(.2,1.4,.4,1) both}
+.screen.active{display:flex}
+@keyframes pop-in{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
+.screen.leaving{animation:pop-out .28s ease both}
+@keyframes pop-out{to{opacity:0;transform:translateY(-14px) scale(.98)}}
+
+/* ---------- sticker primitives ---------- */
+.sticker{background:var(--card);border:var(--line) solid var(--ink);border-radius:var(--r);box-shadow:var(--shadow)}
+.btn{
+  font-family:'Baloo 2',cursive;font-weight:700;font-size:1.15rem;color:var(--ink);
+  background:var(--mango);border:var(--line) solid var(--ink);border-radius:999px;
+  padding:14px 34px;cursor:pointer;box-shadow:0 6px 0 var(--ink);
+  transition:transform .08s ease, box-shadow .08s ease;user-select:none;
+}
+.btn:active{transform:translateY(5px);box-shadow:0 1px 0 var(--ink)}
+.btn:focus-visible,.opt:focus-visible,.chip:focus-visible{outline:4px solid var(--sky);outline-offset:3px}
+.btn.secondary{background:#fff;font-size:1rem;padding:11px 24px}
+.btn.mint{background:var(--mint)} .btn.pink{background:var(--bubble)} .btn.sky{background:var(--sky)}
+
+/* ---------- header / paw progress ---------- */
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 2px 14px}
+.logo{font-family:'Baloo 2',cursive;font-weight:800;font-size:1.2rem;letter-spacing:.3px;display:flex;align-items:center;gap:8px}
+.logo .badge{background:var(--ink);color:var(--sun);border-radius:10px;padding:1px 8px;font-size:.8rem}
+.pawtrail{display:flex;gap:5px}
+.pawtrail span{font-size:1.05rem;filter:grayscale(1);opacity:.28;transition:all .4s ease;transform:rotate(-15deg)}
+.pawtrail span.lit{filter:none;opacity:1;transform:rotate(8deg) scale(1.15)}
+
+/* ---------- welcome ---------- */
+#welcome{justify-content:center;text-align:center;gap:26px;position:relative}
+.float-zoo{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.float-zoo span{position:absolute;font-size:2rem;animation:floaty 6s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-16px) rotate(6deg)}}
+.hero-pet{font-size:5.2rem;display:inline-block;animation:wiggle 2.6s ease-in-out infinite}
+@keyframes wiggle{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) translateY(-6px)}}
+#welcome h1{font-size:clamp(2.1rem,7vw,3rem);font-weight:800}
+#welcome h1 em{font-style:normal;color:var(--bubble);text-shadow:2px 2px 0 var(--sun)}
+#welcome p{color:var(--ink-soft);font-weight:700;max-width:40ch;margin:0 auto}
+.mini-facts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.mini-facts .sticker{padding:8px 14px;font-weight:800;font-size:.85rem;border-radius:16px;transform:rotate(-2deg)}
+.mini-facts .sticker:nth-child(2){transform:rotate(2deg);background:var(--sun)}
+.mini-facts .sticker:nth-child(3){transform:rotate(-1deg);background:#EFFBF5}
+
+/* ---------- quiz ---------- */
+#quiz{gap:14px}
+.q-title{font-size:clamp(1.45rem,5.4vw,1.9rem);font-weight:800;text-align:center;padding:0 6px}
+.q-sub{text-align:center;color:var(--ink-soft);font-weight:700;margin-top:-6px}
+.q-stage{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:6px 0}
+
+.opt-grid{display:grid;gap:14px}
+.opt-grid.cols-2{grid-template-columns:repeat(2,1fr)}
+.opt-grid.cols-3{grid-template-columns:repeat(3,1fr)}
+@media(max-width:430px){.opt-grid.cols-3{grid-template-columns:repeat(2,1fr)}}
+.opt{
+  background:var(--card);border:var(--line) solid var(--ink);border-radius:var(--r);
+  padding:20px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;
+  cursor:pointer;box-shadow:var(--shadow);transition:transform .12s ease;text-align:center;
+}
+.opt:hover{transform:translateY(-3px) rotate(-.6deg)}
+.opt:active{transform:scale(.96)}
+.opt .art{font-size:2.6rem;line-height:1;transition:transform .2s}
+.opt:hover .art{transform:scale(1.15) rotate(6deg)}
+.opt .lbl{font-family:'Baloo 2',cursive;font-weight:700;font-size:1rem}
+.opt .hint{font-size:.78rem;color:var(--ink-soft);font-weight:700}
+.opt.picked{background:var(--sun);animation:picked .35s ease}
+@keyframes picked{40%{transform:scale(1.06)}}
+.opt.multi-on{background:var(--sun);transform:rotate(-1deg)}
+.opt.multi-on::after{content:"✓";position:absolute;font-family:'Baloo 2';font-weight:800}
+.opt{position:relative}
+.opt.multi-on::after{top:8px;right:14px;background:var(--mint);border:2.5px solid var(--ink);border-radius:999px;width:26px;height:26px;display:grid;place-items:center;font-size:.9rem}
+
+/* swipe deck */
+.deck-wrap{display:flex;flex-direction:column;align-items:center;gap:16px}
+.deck{position:relative;width:min(320px,82vw);height:380px}
+.swipe-card{
+  position:absolute;inset:0;background:var(--card);border:var(--line) solid var(--ink);
+  border-radius:30px;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:16px;padding:26px;text-align:center;touch-action:none;user-select:none;cursor:grab;
+}
+.swipe-card:active{cursor:grabbing}
+.swipe-card .art{font-size:4.6rem}
+.swipe-card .txt{font-family:'Baloo 2';font-weight:700;font-size:1.25rem;line-height:1.25}
+.swipe-card .stamp{
+  position:absolute;top:22px;font-family:'Baloo 2';font-weight:800;font-size:1.5rem;padding:4px 16px;
+  border:3px solid;border-radius:14px;opacity:0;transform:rotate(-14deg);
+}
+.stamp.yes{left:18px;color:#1B9E74;border-color:#1B9E74}
+.stamp.no{right:18px;color:#E14C6A;border-color:#E14C6A;transform:rotate(14deg)}
+.deck-btns{display:flex;gap:22px}
+.deck-btn{width:64px;height:64px;border-radius:999px;border:var(--line) solid var(--ink);font-size:1.6rem;cursor:pointer;box-shadow:0 5px 0 var(--ink);transition:transform .08s}
+.deck-btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.deck-btn.no{background:#fff}.deck-btn.yes{background:var(--bubble)}
+.deck-count{font-weight:800;color:var(--ink-soft);font-size:.85rem}
+
+/* clock dial */
+.dial-wrap{display:flex;flex-direction:column;align-items:center;gap:18px}
+.dial{position:relative;width:min(260px,70vw);aspect-ratio:1;border-radius:50%;border:var(--line) solid var(--ink);
+  background:conic-gradient(var(--mint) 0deg, var(--paper) 0deg);box-shadow:var(--shadow);touch-action:none;cursor:pointer}
+.dial .face{position:absolute;inset:14%;background:#fff;border:var(--line) solid var(--ink);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;pointer-events:none}
+.dial .face .big{font-family:'Baloo 2';font-weight:800;font-size:2rem}
+.dial .face .small{font-weight:800;color:var(--ink-soft);font-size:.8rem}
+.dial .knob{position:absolute;width:30px;height:30px;background:var(--mango);border:var(--line) solid var(--ink);border-radius:50%;left:50%;top:50%;pointer-events:none;box-shadow:0 3px 0 rgba(59,43,38,.3)}
+.dial-tip{font-weight:800;color:var(--ink-soft);font-size:.9rem}
+
+/* emoji slider */
+.eslider{display:flex;flex-direction:column;gap:14px;padding:6px 10px}
+.eslider .ends{display:flex;justify-content:space-between;font-size:2rem}
+.eslider input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:20px;border-radius:999px;border:var(--line) solid var(--ink);background:linear-gradient(90deg,var(--bubble),var(--sun),var(--mint));cursor:pointer}
+.eslider input::-webkit-slider-thumb{-webkit-appearance:none;width:38px;height:38px;border-radius:50%;background:#fff;border:var(--line) solid var(--ink);box-shadow:0 4px 0 rgba(59,43,38,.25);cursor:grab}
+.eslider input::-moz-range-thumb{width:38px;height:38px;border-radius:50%;background:#fff;border:3px solid var(--ink);box-shadow:0 4px 0 rgba(59,43,38,.25);cursor:grab}
+.eslider .readout{text-align:center;font-family:'Baloo 2';font-weight:800;font-size:1.3rem}
+
+/* patience minigame */
+.game-stage{position:relative;height:190px;border-radius:var(--r);border:var(--line) solid var(--ink);background:linear-gradient(#CDEBFF 0 62%, #B9E8B0 62% 100%);overflow:hidden;box-shadow:var(--shadow)}
+.game-stage .pup{position:absolute;bottom:14px;left:16%;font-size:3.4rem;animation:pup-bounce 1.4s ease-in-out infinite}
+@keyframes pup-bounce{0%,100%{transform:translateY(0)}30%{transform:translateY(-10px) rotate(-6deg)}}
+.game-stage .ball{position:absolute;bottom:26px;left:26%;font-size:1.7rem;animation:ball-toss 1.4s ease-in-out infinite}
+@keyframes ball-toss{0%{transform:translate(0,0)}40%{transform:translate(130px,-90px) rotate(180deg)}75%{transform:translate(210px,6px) rotate(340deg)}100%{transform:translate(0,0)}}
+.game-stage .sun{position:absolute;top:12px;right:16px;font-size:2rem;animation:spin 14s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.game-stage .cap{position:absolute;top:10px;left:14px;font-weight:800;font-size:.82rem;background:#fff;border:2.5px solid var(--ink);padding:4px 10px;border-radius:12px}
+
+/* toast */
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:#FFF3D6;font-weight:800;padding:12px 22px;border-radius:999px;font-size:.95rem;transition:transform .4s cubic-bezier(.2,1.4,.4,1);z-index:60;max-width:88vw;text-align:center}
+#toast.show{transform:translateX(-50%) translateY(0)}
+
+/* ---------- analysis ---------- */
+#analysis{justify-content:center;align-items:center;text-align:center;gap:22px}
+.paw-loader{display:flex;gap:14px;font-size:2.2rem}
+.paw-loader span{opacity:.15;animation:pawstep 1.5s infinite}
+.paw-loader span:nth-child(2){animation-delay:.18s}.paw-loader span:nth-child(3){animation-delay:.36s}
+.paw-loader span:nth-child(4){animation-delay:.54s}.paw-loader span:nth-child(5){animation-delay:.72s}
+@keyframes pawstep{0%,100%{opacity:.15;transform:none}30%{opacity:1;transform:translateY(-10px) rotate(12deg)}}
+#analysis h2{font-size:1.7rem}
+#analysis .status{color:var(--ink-soft);font-weight:800;min-height:1.4em}
+
+/* ---------- results ---------- */
+#results{gap:18px}
+.result-hero{padding:26px 20px;text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center;background:linear-gradient(160deg,#FFFDF7,#FFF1D9);position:relative;overflow:hidden}
+.result-hero .big-pet{font-size:4.4rem;animation:wiggle 3s ease-in-out infinite}
+.result-hero .eyebrow{font-weight:800;letter-spacing:.14em;font-size:.72rem;color:var(--ink-soft);text-transform:uppercase}
+.result-hero h2{font-size:clamp(1.6rem,6vw,2.2rem)}
+.result-hero .tagline{color:var(--ink-soft);font-weight:700;max-width:42ch}
+.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:560px){.stat-grid{grid-template-columns:repeat(3,1fr)}}
+.stat{padding:14px 12px;display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center}
+.stat .k{font-weight:800;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft)}
+.stat .v{font-size:1.15rem;letter-spacing:2px}
+.stat .vt{font-family:'Baloo 2';font-weight:700;font-size:1.02rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{font-family:'Baloo 2';font-weight:700;font-size:.92rem;padding:7px 15px;border-radius:999px;border:2.5px solid var(--ink);background:#fff;box-shadow:0 3px 0 rgba(59,43,38,.15)}
+.chip:nth-child(4n+1){background:var(--sun)}.chip:nth-child(4n+2){background:#FFE3EE}
+.chip:nth-child(4n+3){background:#E3F7EF}.chip:nth-child(4n){background:#E9F3FF}
+.section-title{font-size:1.25rem;font-weight:800;display:flex;align-items:center;gap:8px;margin-top:6px}
+.match-list{display:grid;gap:10px}
+.match{display:flex;align-items:center;gap:14px;padding:12px 16px}
+.match .art{font-size:2rem}
+.match .nm{font-family:'Baloo 2';font-weight:700}
+.match .why{font-size:.82rem;color:var(--ink-soft);font-weight:700}
+.match .pct{margin-left:auto;font-family:'Baloo 2';font-weight:800;color:#1B9E74;font-size:1.1rem;white-space:nowrap}
+.prompt-card{padding:16px;display:flex;flex-direction:column;gap:10px}
+.prompt-card .ph{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.prompt-card .ph .t{font-family:'Baloo 2';font-weight:700}
+.prompt-card p{font-size:.9rem;font-weight:600;color:#544740;line-height:1.5;background:#FFFBF2;border:2px dashed #D9C9A8;border-radius:14px;padding:12px}
+.copy-btn{font-family:'Baloo 2';font-weight:700;border:2.5px solid var(--ink);background:var(--sky);border-radius:999px;padding:7px 16px;cursor:pointer;box-shadow:0 3px 0 var(--ink);font-size:.85rem;white-space:nowrap}
+.copy-btn:active{transform:translateY(3px);box-shadow:none}
+.result-actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;padding:8px 0 4px}
+
+/* confetti + paw clicks */
+.confetti{position:fixed;top:-20px;z-index:80;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:.9}}
+.click-paw{position:fixed;z-index:70;pointer-events:none;font-size:1.2rem;animation:pawfade 1s ease forwards}
+@keyframes pawfade{from{opacity:.9;transform:scale(.6) rotate(-20deg)}to{opacity:0;transform:scale(1.4) rotate(15deg) translateY(-18px)}}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.001s !important}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="logo">🐾 PetMatch <span class="badge">AI</span></div>
+    <div class="pawtrail" id="pawtrail" aria-hidden="true"></div>
+  </header>
+
+  <!-- WELCOME -->
+  <section class="screen active" id="welcome">
+    <div class="float-zoo" aria-hidden="true">
+      <span style="top:6%;left:6%">🐶</span><span style="top:12%;right:8%;animation-delay:1s">🐱</span>
+      <span style="bottom:22%;left:10%;animation-delay:2s">🦜</span><span style="bottom:12%;right:12%;animation-delay:.5s">🐰</span>
+      <span style="top:42%;left:2%;animation-delay:1.5s;font-size:1.4rem">🎾</span><span style="top:50%;right:3%;animation-delay:2.4s;font-size:1.4rem">🧶</span>
+    </div>
+    <div class="hero-pet">🐶</div>
+    <h1>Discover your<br><em>perfect pet</em> personality</h1>
+    <p>A tiny game — not a form. Tap, swipe, and play your way to a companion profile made just for you.</p>
+    <div class="mini-facts">
+      <div class="sticker">⏱️ 3–5 minutes</div>
+      <div class="sticker">⌨️ Zero typing</div>
+      <div class="sticker">🎁 A shareable profile</div>
+    </div>
+    <div><button class="btn" id="startBtn">Let's play! 🐾</button></div>
+  </section>
+
+  <!-- QUIZ -->
+  <section class="screen" id="quiz">
+    <h2 class="q-title" id="qTitle"></h2>
+    <p class="q-sub" id="qSub"></p>
+    <div class="q-stage" id="qStage"></div>
+  </section>
+
+  <!-- ANALYSIS -->
+  <section class="screen" id="analysis">
+    <div class="paw-loader"><span>🐾</span><span>🐾</span><span>🐾</span><span>🐾</span><span>🐾</span></div>
+    <h2>Building your perfect companion…</h2>
+    <p class="status" id="analysisStatus">Reading your play style…</p>
+  </section>
+
+  <!-- RESULTS -->
+  <section class="screen" id="results">
+    <div class="sticker result-hero">
+      <div class="big-pet" id="resPet">🐶</div>
+      <div class="eyebrow">Your ideal companion</div>
+      <h2 id="resTitle"></h2>
+      <p class="tagline" id="resTagline"></p>
+    </div>
+
+    <div class="stat-grid" id="statGrid"></div>
+
+    <div class="section-title">✨ Temperament match</div>
+    <div class="chips" id="tempChips"></div>
+
+    <div class="section-title">💘 Companions that fit you</div>
+    <div class="match-list" id="matchList"></div>
+
+    <div class="section-title">🎨 AI image prompts for your dream pet</div>
+    <div class="match-list" id="promptList"></div>
+
+    <div class="result-actions">
+      <button class="btn mint" id="downloadBtn">⬇️ Download my profile</button>
+      <button class="btn secondary" id="restartBtn">↺ Play again</button>
+    </div>
+  </section>
+</div>
+
+<div id="toast" role="status"></div>
+
+<script>
+/* =====================================================================
+   PetMatch AI — prototype engine
+   Everything runs locally: trait scoring → archetype match → profile.
+   ===================================================================== */
+(() => {
+"use strict";
+
+/* ---------------- state ---------------- */
+const baseTraits = () => ({
+  energy:50, affection:50, playfulness:50, patience:50, adventure:50,
+  routine:50, social:50, independence:50, organization:50, curiosity:50,
+  warmth:50
+});
+let traits = baseTraits();
+let extras = { space:2, hours:2, grooming:2 };
+let stepIndex = 0;
+
+const clamp = (v,a=0,b=100)=>Math.max(a,Math.min(b,v));
+const bump = d => { for (const k in d) if (k in traits) traits[k]=clamp(traits[k]+d[k]); };
+const $ = s => document.querySelector(s);
+
+/* ---------------- steps ---------------- */
+const CHEERS = [
+  "Great choice — your future pet approves. 🐾",
+  "Ooh, interesting… noted! ✍️",
+  "This one might steal your heart. 💛",
+  "You're a natural at this.",
+  "Almost ready to meet your perfect companion…"
+];
+
+const STEPS = [
+  { type:"choice", title:"Your perfect Saturday starts with…", sub:"Tap the scene that feels like you", cols:3,
+    options:[
+      {art:"🛋️", lbl:"Couch & snacks", hint:"cozy mode", fx:{energy:-18, routine:8, warmth:4}},
+      {art:"🚶", lbl:"A golden-hour walk", hint:"easy pace", fx:{energy:6, routine:6}},
+      {art:"🥾", lbl:"A mountain trail", hint:"let's go!", fx:{energy:24, adventure:20}}
+    ]},
+  { type:"swipe", title:"Swipe on these little moments", sub:"❤️ love it · ✖️ not for me",
+    cards:[
+      {art:"🐶", txt:"A dog naps on your lap the whole afternoon", yes:{affection:12, warmth:8, independence:-6}, no:{independence:8}},
+      {art:"🐱", txt:"A cat quietly supervises you from its tower", yes:{independence:12, patience:4}, no:{social:5}},
+      {art:"🎾", txt:"Fetch in the park until your arm gives out", yes:{playfulness:14, energy:10}, no:{energy:-6}},
+      {art:"🦜", txt:"A bird that learns to say your name", yes:{curiosity:12, social:8, playfulness:4}, no:{routine:4}},
+      {art:"🌙", txt:"Same cozy routine, every single evening", yes:{routine:14, organization:6}, no:{adventure:8}}
+    ]},
+  { type:"choice", title:"Pick your favorite kind of hello", sub:"How close is close enough?", cols:3,
+    options:[
+      {art:"🐕", lbl:"Full lap invasion", hint:"maximum cuddles", fx:{affection:20, warmth:10}},
+      {art:"🐈", lbl:"Sitting nearby", hint:"together, apart", fx:{affection:4, independence:10}},
+      {art:"🦜", lbl:"Perched on my shoulder", hint:"tiny co-pilot", fx:{social:10, curiosity:8, affection:8}}
+    ]},
+  { type:"multi", title:"Build your dream weekend", sub:"Tap up to three vibes, then continue", cols:3, max:3,
+    options:[
+      {art:"🏖️", lbl:"Beach day", fx:{adventure:6, social:4}},
+      {art:"🏕️", lbl:"Camping", fx:{adventure:10, energy:5}},
+      {art:"📺", lbl:"Series marathon", fx:{energy:-7, routine:5}},
+      {art:"☕", lbl:"Café hopping", fx:{social:7, curiosity:3}},
+      {art:"🖼️", lbl:"Museum wander", fx:{curiosity:9, patience:3}},
+      {art:"🌱", lbl:"Gardening", fx:{patience:8, routine:5, warmth:3}}
+    ]},
+  { type:"choice", title:"Where does home happen?", sub:"Tap your space", cols:2,
+    options:[
+      {art:"🏢", lbl:"Apartment", hint:"cozy square meters", fx:{}, set:{space:1}},
+      {art:"🏘️", lbl:"Townhouse", hint:"a little patio", fx:{}, set:{space:2}},
+      {art:"🏡", lbl:"House + yard", hint:"room to zoom", fx:{}, set:{space:3}},
+      {art:"🌾", lbl:"Countryside", hint:"wide open", fx:{adventure:5}, set:{space:4}}
+    ]},
+  { type:"dial", title:"Spin the pet o'clock", sub:"How much time could you share each day?" },
+  { type:"game", title:"The fetch test 🎾", sub:"This puppy will drop the ball forever. What do you do?",
+    options:[
+      {art:"🎾", lbl:"Throw it. Every. Time.", hint:"we're in this together", fx:{patience:16, playfulness:10, warmth:6}},
+      {art:"🤳", lbl:"Laugh & film it", hint:"instant classic", fx:{playfulness:12, social:6}},
+      {art:"🦴", lbl:"Trade it for a chew toy", hint:"clever redirect", fx:{organization:8, patience:2, routine:5}}
+    ]},
+  { type:"choice", title:"How brushed is your future friend?", sub:"Tap a grooming vibe", cols:3,
+    options:[
+      {art:"🪮", lbl:"Daily fluff care", hint:"spa mode", fx:{patience:8, routine:6}, set:{grooming:3}},
+      {art:"🧼", lbl:"Weekly touch-up", hint:"balanced", fx:{}, set:{grooming:2}},
+      {art:"✨", lbl:"Wash & go", hint:"low fuss", fx:{organization:4}, set:{grooming:1}}
+    ]},
+  { type:"slider", title:"Your natural habitat is…", sub:"Drag the slider to your true level",
+    left:"🌪️", right:"✨", low:"Beautiful chaos", high:"Everything in its place", trait:"organization" },
+  { type:"choice", title:"Your social battery recharges with…", sub:"Last one — make it count!", cols:3,
+    options:[
+      {art:"🎉", lbl:"A big fun crowd", hint:"the more the merrier", fx:{social:20, energy:6}},
+      {art:"👥", lbl:"A few favorites", hint:"quality time", fx:{social:4, warmth:6}},
+      {art:"🧘", lbl:"Sweet solitude", hint:"me time", fx:{social:-14, independence:10}}
+    ]}
+];
+
+/* ---------------- screen helpers ---------------- */
+function show(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active","leaving"));
+  const el = $("#"+id);
+  el.classList.add("active");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function toast(msg){
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast._t); toast._t = setTimeout(()=>t.classList.remove("show"), 1800);
+}
+function buildPawTrail(){
+  const wrap = $("#pawtrail"); wrap.innerHTML = "";
+  STEPS.forEach(()=>{ const s=document.createElement("span"); s.textContent="🐾"; wrap.appendChild(s); });
+}
+function litPaws(){
+  [...$("#pawtrail").children].forEach((s,i)=>s.classList.toggle("lit", i<stepIndex));
+}
+
+/* ---------------- step renderers ---------------- */
+function renderStep(){
+  if (stepIndex >= STEPS.length) return startAnalysis();
+  litPaws();
+  const st = STEPS[stepIndex];
+  $("#qTitle").textContent = st.title;
+  $("#qSub").textContent = st.sub || "";
+  const stage = $("#qStage"); stage.innerHTML = "";
+  ({choice:renderChoice, multi:renderMulti, swipe:renderSwipe, dial:renderDial, game:renderGame, slider:renderSlider})[st.type](st, stage);
+  $("#quiz").classList.remove("leaving");
+}
+function advance(cheer=true){
+  stepIndex++;
+  if (cheer && (stepIndex===3 || stepIndex===6 || stepIndex===9)) toast(CHEERS[Math.min(CHEERS.length-1, Math.floor(stepIndex/3))]);
+  const q=$("#quiz"); q.classList.add("leaving");
+  setTimeout(()=>{ q.classList.remove("leaving"); renderStep(); }, 240);
+}
+
+function optionButton(o, onPick){
+  const b=document.createElement("button");
+  b.type="button"; b.className="opt";
+  b.innerHTML=`<span class="art">${o.art}</span><span class="lbl">${o.lbl}</span>${o.hint?`<span class="hint">${o.hint}</span>`:""}`;
+  b.addEventListener("click", ()=>onPick(b));
+  return b;
+}
+
+function renderChoice(st, stage){
+  const grid=document.createElement("div");
+  grid.className="opt-grid cols-"+(st.cols||3);
+  st.options.forEach(o=>{
+    grid.appendChild(optionButton(o, btn=>{
+      if (grid.dataset.done) return; grid.dataset.done="1";
+      btn.classList.add("picked");
+      bump(o.fx||{}); if (o.set) Object.assign(extras,o.set);
+      setTimeout(advance, 380);
+    }));
+  });
+  stage.appendChild(grid);
+}
+
+function renderMulti(st, stage){
+  const grid=document.createElement("div");
+  grid.className="opt-grid cols-"+(st.cols||3);
+  const picked=new Set();
+  st.options.forEach((o,i)=>{
+    grid.appendChild(optionButton(o, btn=>{
+      if (picked.has(i)){ picked.delete(i); btn.classList.remove("multi-on"); }
+      else if (picked.size < st.max){ picked.add(i); btn.classList.add("multi-on"); }
+      else toast(`Three max — this weekend is only two days! 😄`);
+      go.disabled = picked.size===0;
+      go.style.opacity = go.disabled? .5 : 1;
+    }));
+  });
+  const row=document.createElement("div"); row.style.textAlign="center";
+  const go=document.createElement("button"); go.className="btn pink"; go.textContent="That's my weekend →";
+  go.disabled=true; go.style.opacity=.5;
+  go.addEventListener("click",()=>{
+    picked.forEach(i=>bump(st.options[i].fx||{}));
+    advance();
+  });
+  row.appendChild(go);
+  stage.appendChild(grid); stage.appendChild(row);
+}
+
+/* --- swipe deck --- */
+function renderSwipe(st, stage){
+  const wrap=document.createElement("div"); wrap.className="deck-wrap";
+  const deck=document.createElement("div"); deck.className="deck";
+  const count=document.createElement("div"); count.className="deck-count";
+  const btns=document.createElement("div"); btns.className="deck-btns";
+  btns.innerHTML=`<button class="deck-btn no" aria-label="Not for me">✖️</button><button class="deck-btn yes" aria-label="Love it">❤️</button>`;
+  wrap.append(deck, btns, count); stage.appendChild(wrap);
+
+  let idx=0;
+  const cards = st.cards.map((c,i)=>{
+    const el=document.createElement("div"); el.className="swipe-card";
+    el.innerHTML=`<span class="stamp yes">LOVE</span><span class="stamp no">NOPE</span>
+      <div class="art">${c.art}</div><div class="txt">${c.txt}</div>`;
+    el.style.zIndex = st.cards.length - i;
+    el.style.transform = `translateY(${i*8}px) scale(${1-i*.035})`;
+    deck.appendChild(el);
+    return el;
+  });
+  const updateCount=()=>count.textContent = idx<st.cards.length ? `${st.cards.length-idx} little moments left` : "";
+  updateCount();
+
+  function settle(){
+    cards.forEach((el,i)=>{
+      if (i<idx) return;
+      const d=i-idx;
+      el.style.transition="transform .3s ease";
+      el.style.transform=`translateY(${d*8}px) scale(${1-d*.035})`;
+    });
+  }
+  function decide(liked){
+    if (idx>=st.cards.length) return;
+    const c=st.cards[idx], el=cards[idx];
+    bump(liked? c.yes : (c.no||{}));
+    el.style.transition="transform .45s ease, opacity .45s ease";
+    el.style.transform=`translate(${liked?1:-1}00vw, -40px) rotate(${liked?24:-24}deg)`;
+    el.style.opacity="0";
+    idx++; updateCount(); settle();
+    if (idx>=st.cards.length) setTimeout(advance, 420);
+  }
+  btns.children[0].addEventListener("click",()=>decide(false));
+  btns.children[1].addEventListener("click",()=>decide(true));
+
+  /* drag */
+  let drag=null;
+  deck.addEventListener("pointerdown",e=>{
+    if (idx>=st.cards.length) return;
+    drag={x:e.clientX, y:e.clientY, el:cards[idx]};
+    drag.el.style.transition="none";
+    deck.setPointerCapture(e.pointerId);
+  });
+  deck.addEventListener("pointermove",e=>{
+    if(!drag) return;
+    const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
+    drag.el.style.transform=`translate(${dx}px,${dy}px) rotate(${dx*0.06}deg)`;
+    const yes=drag.el.querySelector(".stamp.yes"), no=drag.el.querySelector(".stamp.no");
+    yes.style.opacity = clamp(dx/80,0,1); no.style.opacity = clamp(-dx/80,0,1);
+  });
+  const endDrag=e=>{
+    if(!drag) return;
+    const dx=e.clientX-drag.x, el=drag.el; drag=null;
+    if (Math.abs(dx)>90) decide(dx>0);
+    else{
+      el.style.transition="transform .3s cubic-bezier(.2,1.4,.4,1)";
+      el.style.transform="translateY(0) scale(1)";
+      el.querySelectorAll(".stamp").forEach(s=>s.style.opacity=0);
+    }
+  };
+  deck.addEventListener("pointerup",endDrag);
+  deck.addEventListener("pointercancel",endDrag);
+}
+
+/* --- time dial --- */
+function renderDial(st, stage){
+  const wrap=document.createElement("div"); wrap.className="dial-wrap";
+  wrap.innerHTML=`
+    <div class="dial" id="dial" role="slider" aria-label="Daily time for a pet" aria-valuemin="0.5" aria-valuemax="5" tabindex="0">
+      <div class="knob"></div>
+      <div class="face"><div class="big" id="dialBig">2h</div><div class="small">per day</div></div>
+    </div>
+    <div class="dial-tip">Drag around the clock 🕑 (or use ← →)</div>
+    <button class="btn sky">That's my time →</button>`;
+  stage.appendChild(wrap);
+  const dial=wrap.querySelector("#dial"), knob=wrap.querySelector(".knob"), big=wrap.querySelector("#dialBig");
+  let hours=2;
+  function paint(){
+    const frac=(hours-0.5)/4.5, deg=frac*360;
+    dial.style.background=`conic-gradient(var(--mint) ${deg}deg, #FBEEDA ${deg}deg)`;
+    const r=dial.clientWidth/2, rad=(deg-90)*Math.PI/180, kr=r-2;
+    knob.style.transform=`translate(${Math.cos(rad)*kr - 15}px, ${Math.sin(rad)*kr - 15}px)`;
+    big.textContent = hours>=5 ? "5h+" : (Math.round(hours*2)/2)+"h";
+    dial.setAttribute("aria-valuenow", hours);
+  }
+  function fromPointer(e){
+    const b=dial.getBoundingClientRect();
+    const dx=e.clientX-(b.left+b.width/2), dy=e.clientY-(b.top+b.height/2);
+    let deg=Math.atan2(dy,dx)*180/Math.PI+90; if(deg<0)deg+=360;
+    hours=0.5 + (deg/360)*4.5; paint();
+  }
+  let on=false;
+  dial.addEventListener("pointerdown",e=>{on=true;dial.setPointerCapture(e.pointerId);fromPointer(e);});
+  dial.addEventListener("pointermove",e=>{if(on)fromPointer(e);});
+  dial.addEventListener("pointerup",()=>on=false);
+  dial.addEventListener("keydown",e=>{
+    if(e.key==="ArrowRight"||e.key==="ArrowUp"){hours=Math.min(5,hours+0.5);paint();e.preventDefault();}
+    if(e.key==="ArrowLeft"||e.key==="ArrowDown"){hours=Math.max(0.5,hours-0.5);paint();e.preventDefault();}
+  });
+  wrap.querySelector(".btn").addEventListener("click",()=>{
+    extras.hours=Math.round(hours*2)/2;
+    bump({energy:(hours-2)*4, routine: hours>=2? 4:0});
+    advance();
+  });
+  requestAnimationFrame(paint);
+}
+
+/* --- patience mini game --- */
+function renderGame(st, stage){
+  const scene=document.createElement("div"); scene.className="game-stage";
+  scene.innerHTML=`<div class="cap">Round 47 of ∞</div><div class="sun">☀️</div><div class="pup">🐶</div><div class="ball">🎾</div>`;
+  const grid=document.createElement("div"); grid.className="opt-grid cols-3";
+  st.options.forEach(o=>{
+    grid.appendChild(optionButton(o, btn=>{
+      if (grid.dataset.done) return; grid.dataset.done="1";
+      btn.classList.add("picked"); bump(o.fx||{});
+      setTimeout(advance, 380);
+    }));
+  });
+  stage.append(scene, grid);
+}
+
+/* --- emoji slider --- */
+function renderSlider(st, stage){
+  const wrap=document.createElement("div"); wrap.className="eslider sticker"; wrap.style.padding="22px 18px";
+  wrap.innerHTML=`
+    <div class="ends"><span>${st.left}</span><span>${st.right}</span></div>
+    <input type="range" min="0" max="100" value="50" aria-label="${st.title}">
+    <div class="readout" id="slRead">Right in the middle</div>`;
+  const row=document.createElement("div"); row.style.textAlign="center"; row.style.marginTop="14px";
+  const go=document.createElement("button"); go.className="btn"; go.textContent="That's me →"; row.appendChild(go);
+  stage.append(wrap,row);
+  const input=wrap.querySelector("input"), read=wrap.querySelector("#slRead");
+  const words=[st.low,"A bit of both","Right in the middle","Mostly tidy",st.high];
+  input.addEventListener("input",()=>{ read.textContent=words[Math.min(4,Math.floor(input.value/20.01))] ?? words[2]; });
+  go.addEventListener("click",()=>{
+    traits[st.trait]=clamp(Math.round((traits[st.trait]+ +input.value)/2 + (+input.value-50)*0.4));
+    advance();
+  });
+}
+
+/* ---------------- analysis ---------------- */
+const STATUS_LINES=[
+  "Reading your play style…","Measuring cuddle capacity…","Matching energy levels…",
+  "Consulting very good dogs…","Interviewing distinguished cats…","Polishing your profile…"
+];
+function startAnalysis(){
+  litPaws();
+  show("analysis");
+  let i=0;
+  const el=$("#analysisStatus");
+  const iv=setInterval(()=>{ el.textContent=STATUS_LINES[++i % STATUS_LINES.length]; }, 620);
+  setTimeout(()=>{ clearInterval(iv); buildResults(); show("results"); confetti(); }, 3400);
+}
+
+/* ---------------- results ---------------- */
+const ARCHETYPES=[
+  { id:"adventure-dog", pet:"🐕", title:"The Trail Buddy",
+    tag:"An athletic, adventurous dog who thinks every day is the best day ever — because it's spent with you.",
+    pets:[["Australian Shepherd Mix","🐕","born for weekend adventures"],["Border Collie Mix","🐶","brilliant and tireless"],["Labrador Mix","🦮","up for absolutely anything"]],
+    score:t=>t.energy*1.2 + t.adventure*1.1 + t.playfulness*.6 + (extras.space>=3?20:0) + (extras.hours>=2.5?15:-10),
+    size:"Medium to large", coat:"Short to medium", colors:"Merle, black & white, golden",
+    routine:"Two energetic walks, weekend hikes, plenty of games." },
+  { id:"loyal-dog", pet:"🐶", title:"The Golden-Hearted Sidekick",
+    tag:"A warm, loyal dog who loves shared routines: walks together, couch time together, everything together.",
+    pets:[["Golden Retriever Mix","🐕‍🦺","affection in dog form"],["Labrador Mix","🦮","gentle and devoted"],["Cavalier Mix","🐶","a velcro companion"]],
+    score:t=>t.affection*1.2 + t.warmth*.9 + t.routine*.6 + t.energy*.4 + (extras.hours>=2?12:-8),
+    size:"Medium", coat:"Short to medium", colors:"Golden, cream, chocolate",
+    routine:"Two daily walks, indoor relaxation, weekend adventures." },
+  { id:"lap-dog", pet:"🐩", title:"The Pocket-Sized Soulmate",
+    tag:"A small, affectionate dog who fits your space and your lap — cozy energy, big heart.",
+    pets:[["Shih Tzu Mix","🐶","a professional cuddler"],["Toy Poodle Mix","🐩","clever and cozy"],["Cavalier King Charles","🐕","gentle lap royalty"]],
+    score:t=>t.affection*1.1 + t.warmth*.8 + (100-t.energy)*.7 + (extras.space<=2?18:0) + (extras.grooming>=2?8:0),
+    size:"Small", coat:"Medium, soft", colors:"Cream, white, apricot",
+    routine:"Short strolls, long cuddles, a cozy evening ritual." },
+  { id:"cuddly-cat", pet:"🐱", title:"The Purr Machine",
+    tag:"A calm, affectionate cat who follows you from room to room and melts into every blanket.",
+    pets:[["Ragdoll Cat","🐱","famously floppy and loving"],["Orange Tabby","🐈","sunshine with whiskers"],["British Shorthair","🐱","plush and mellow"]],
+    score:t=>t.affection*.9 + t.warmth*.8 + (100-t.energy)*.8 + t.routine*.5 + (extras.hours<2.5?12:0),
+    size:"Medium", coat:"Short to plush", colors:"Cream, orange, blue-grey",
+    routine:"Morning cuddles, sunny naps, evening play with a wand toy." },
+  { id:"indie-cat", pet:"🐈‍⬛", title:"The Elegant Roommate",
+    tag:"An independent cat who respects your space, keeps their own schedule, and chooses you anyway.",
+    pets:[["Domestic Short Hair","🐈‍⬛","low-key and self-sufficient"],["Russian Blue Mix","🐱","quiet and graceful"],["Bombay Mix","🐈‍⬛","a sleek shadow friend"]],
+    score:t=>t.independence*1.3 + (100-t.social)*.6 + t.organization*.4 + (extras.hours<2?15:0) + (extras.space<=2?10:0),
+    size:"Small to medium", coat:"Short", colors:"Black, grey, tabby",
+    routine:"Breakfast on schedule, independent days, evening check-ins." },
+  { id:"bird", pet:"🦜", title:"The Chatty Featherweight",
+    tag:"A curious, social bird who greets you by name and turns your home into a tiny talk show.",
+    pets:[["Cockatiel","🦜","a whistling charmer"],["Budgerigar","🦚","tiny, bright, talkative"],["Lovebird","🦜","a pocket extrovert"]],
+    score:t=>t.curiosity*1.2 + t.social*1.0 + t.playfulness*.6 + (extras.space<=2?12:0),
+    size:"Small", coat:"Feathers — bright ones", colors:"Yellow, green, sky blue",
+    routine:"Morning chatter, shoulder time, daily out-of-cage play." },
+  { id:"small-pal", pet:"🐰", title:"The Gentle Garden Friend",
+    tag:"A soft, quiet companion — calm afternoons, gentle handling, and a very twitchy nose.",
+    pets:[["Mini Lop Rabbit","🐰","gentle and endearing"],["Guinea Pig Pair","🐹","tiny chatty roommates"],["Holland Lop","🐇","a calm fluffball"]],
+    score:t=>t.patience*1.0 + (100-t.energy)*.7 + t.organization*.6 + t.warmth*.5 + (extras.grooming>=2?6:0),
+    size:"Small", coat:"Soft, short to medium", colors:"Cream, grey, spotted",
+    routine:"Fresh greens, floor time, quiet evening pets." }
+];
+
+function stars(n, on="⭐", off="☆"){ n=clamp(Math.round(n),1,5); return on.repeat(n)+off.repeat(5-n); }
+const lvl = v => clamp(Math.round(v/20),1,5);
+
+function topTemperaments(){
+  const map={energy:"Energetic",affection:"Affectionate",playfulness:"Playful",patience:"Patient",
+    adventure:"Adventurous",routine:"Steady",social:"Social",independence:"Independent",
+    organization:"Well-mannered",curiosity:"Curious",warmth:"Gentle"};
+  return Object.entries(traits).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k])=>map[k]);
+}
+
+let RESULT=null;
+function buildResults(){
+  const ranked=[...ARCHETYPES].map(a=>({a, s:a.score(traits)})).sort((x,y)=>y.s-x.s);
+  const best=ranked[0].a;
+  const maxS=ranked[0].s;
+  RESULT={best, ranked};
+
+  $("#resPet").textContent=best.pet;
+  $("#resTitle").textContent=best.title;
+  $("#resTagline").textContent=best.tag;
+
+  const exercise=clamp(Math.round((traits.energy+traits.adventure)/40),1,5);
+  const living=["🏢 Apartment friendly","🏘️ Townhouse ready","🏡 Loves a yard","🌾 Country soul"][extras.space-1];
+  const bond = traits.independence>62 ? "Together, independently" : traits.affection>62 ? "Always by your side" : "Best of both worlds";
+  const stats=[
+    ["Energy", stars(lvl(traits.energy))],
+    ["Affection", stars(lvl(traits.affection),"❤️","🤍")],
+    ["Playfulness", stars(lvl(traits.playfulness),"🐾","·")],
+    ["Exercise need", "🚶".repeat(exercise)],
+    ["Living style", null, living],
+    ["Ideal bond", null, bond],
+  ];
+  $("#statGrid").innerHTML = stats.map(([k,v,vt])=>
+    `<div class="sticker stat"><span class="k">${k}</span>${v?`<span class="v">${v}</span>`:`<span class="vt">${vt}</span>`}</div>`).join("");
+
+  $("#tempChips").innerHTML = topTemperaments().map(t=>`<span class="chip">${t}</span>`).join("")
+    + `<span class="chip">Family friendly: ${traits.warmth+traits.patience>110?"Excellent":"Great"}</span>`;
+
+  $("#matchList").innerHTML = ranked.slice(0,3).map(({a,s},i)=>{
+    const pct=clamp(Math.round(70 + (s/maxS)*28 - i*4),60,98);
+    const [nm,art,why]=a.pets[0];
+    return `<div class="sticker match"><span class="art">${art}</span>
+      <span><div class="nm">${nm}</div><div class="why">${why}</div></span>
+      <span class="pct">${pct}% fit</span></div>`;
+  }).join("");
+
+  renderPrompts(best);
+}
+
+function promptText(best, style){
+  const mood = traits.energy>60 ? "playful, alert expression, mid-happy-moment" : "relaxed posture, calm and content expression";
+  const bondTxt = traits.affection>60 ? "gazing warmly toward the camera as if greeting its favorite person" : "comfortably at ease in its own space";
+  const petName = best.pets[style.i][0].toLowerCase();
+  const sizeTxt = best.size.includes("to") ? best.size.toLowerCase() : best.size.toLowerCase()+"-sized";
+  return `${style.lead} of a ${sizeTxt} ${petName} with a ${best.coat.toLowerCase()} coat in ${style.color.toLowerCase()} tones, ${mood}, ${bondTxt}, ${style.scene}. ${style.finish} The image should evoke warmth, trust, and companionship.`;
+}
+function renderPrompts(best){
+  const styles=[
+    {i:0, name:"Golden hour · realistic", lead:"Create a highly realistic portrait", color:best.colors.split(",")[0], scene:"sitting in a sunlit green park during golden hour with soft bokeh", finish:"Shot on an 85mm lens, shallow depth of field, natural light."},
+    {i:1, name:"Cozy watercolor", lead:"Paint a soft storybook watercolor illustration", color:best.colors.split(",")[1]||best.colors, scene:"curled up on a cozy window seat with plants and morning light", finish:"Gentle brush textures, warm pastel palette, generous white space."},
+    {i:2, name:"Playful studio", lead:"Create a bright studio photograph", color:best.colors.split(",")[2]||best.colors, scene:"against a cheerful pastel backdrop with a favorite toy nearby", finish:"Crisp lighting, high detail, joyful magazine-cover energy."}
+  ];
+  $("#promptList").innerHTML = styles.map((s,idx)=>`
+    <div class="sticker prompt-card">
+      <div class="ph"><span class="t">${["🌅","🎨","📸"][idx]} ${s.name}</span>
+      <button class="copy-btn" data-i="${idx}">Copy</button></div>
+      <p>${promptText(best,s)}</p>
+    </div>`).join("");
+  document.querySelectorAll(".copy-btn").forEach(b=>b.addEventListener("click",()=>{
+    const p=b.closest(".prompt-card").querySelector("p").textContent;
+    navigator.clipboard?.writeText(p).then(()=>toast("Prompt copied! Paste it into your favorite image generator 🎨"))
+      .catch(()=>toast("Select and copy the text manually 🙈"));
+  }));
+}
+
+/* ---------------- download ---------------- */
+function profileText(){
+  const b=RESULT.best;
+  return `MY PETMATCH AI COMPATIBILITY PROFILE
+=====================================
+
+OVERALL STYLE
+${traits.energy>60?"Energetic and":"Calm but"} ${traits.playfulness>55?"playful":"easygoing"}, ${traits.affection>60?"openly affectionate":"warm in a low-key way"}.
+
+IDEAL COMPANION
+${b.title} — ${b.tag}
+
+IDEAL PERSONALITY
+${topTemperaments().map(t=>"• "+t).join("\n")}
+
+IDEAL ENERGY
+${["Very low","Low","Medium","High","Very high"][lvl(traits.energy)-1]}
+
+IDEAL SIZE
+${b.size}
+
+IDEAL COAT
+${b.coat}
+
+IDEAL COLORS
+${b.colors}
+
+IDEAL AGE
+${traits.patience>60?"Puppy/kitten to young adult":"Young adult to adult"}
+
+IDEAL LIVING ENVIRONMENT
+${["Apartment","Townhouse with a patio","House with a yard","Countryside home"][extras.space-1]}
+
+DAILY TIME AVAILABLE
+About ${extras.hours} hour(s) per day
+
+BEST DAILY ROUTINE
+${b.routine}
+
+GROOMING STYLE
+${["Wash & go — minimal grooming","Weekly brushing","Daily grooming ritual"][extras.grooming-1]}
+
+IDEAL RELATIONSHIP
+${traits.independence>62?"A companion who enjoys time together but is happy doing their own thing too.":"A loyal companion who loves spending time by your side."}
+
+SUGGESTED COMPATIBLE PETS
+${RESULT.ranked.slice(0,3).flatMap(({a})=>a.pets.slice(0,2).map(p=>"• "+p[0])).join("\n")}
+
+Made with PetMatch AI 🐾 — a personality prototype, not adoption advice.
+When you're ready, local shelters are full of perfect matches.`;
+}
+function download(){
+  const blob=new Blob([profileText()],{type:"text/plain"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download="my-petmatch-profile.txt";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  toast("Profile saved! 🐾");
+}
+
+/* ---------------- delight ---------------- */
+function confetti(){
+  const colors=["#FFB443","#FF7BAC","#3FCDA0","#5FB8FF","#B79CFF","#FFE08A"];
+  for(let i=0;i<90;i++){
+    const c=document.createElement("div"); c.className="confetti";
+    const s=6+Math.random()*8;
+    Object.assign(c.style,{
+      left:Math.random()*100+"vw", width:s+"px", height:s*(Math.random()>.5?1:1.8)+"px",
+      background:colors[i%colors.length], borderRadius:Math.random()>.5?"50%":"3px",
+      animationDuration:(2.4+Math.random()*2.2)+"s", animationDelay:(Math.random()*0.8)+"s"
+    });
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),5600);
+  }
+}
+document.addEventListener("pointerdown",e=>{
+  if (e.target.closest("input,button,.swipe-card,.dial")) return;
+  const p=document.createElement("span"); p.className="click-paw"; p.textContent="🐾";
+  p.style.left=(e.clientX-10)+"px"; p.style.top=(e.clientY-10)+"px";
+  document.body.appendChild(p); setTimeout(()=>p.remove(),1000);
+});
+
+/* ---------------- wiring ---------------- */
+$("#startBtn").addEventListener("click",()=>{ show("quiz"); renderStep(); });
+$("#downloadBtn").addEventListener("click",download);
+$("#restartBtn").addEventListener("click",()=>{
+  traits=baseTraits(); extras={space:2,hours:2,grooming:2}; stepIndex=0;
+  buildPawTrail(); litPaws(); show("welcome");
+});
+buildPawTrail();
+})();
+</script>
+</body>
+</html>
